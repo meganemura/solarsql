@@ -83,6 +83,18 @@ type ScopeContext = { rows: Map<string, ScopeColumn[]>; visible: ScopeColumn[]; 
 
 type Resolved = { type: string; nullable: boolean; brand: string | null };
 
+// Every type this file writes for a nullable site ends in " | null",
+// appended last, after any union or array spelling. These two read that
+// suffix back, so a caller that compares two parameter types does not
+// have to spell nullability a second time.
+export function isNullable(type: string): boolean {
+  return / \| null$/.test(type);
+}
+
+export function withoutNull(type: string): string {
+  return type.replace(/ \| null$/, "");
+}
+
 function jsonResultType(input: string): string {
   // A BLOB can contain JSONB. Flexible storage can also hold that BLOB,
   // so a successful JSON constructor can return an object or array here.
@@ -1279,7 +1291,7 @@ export class Typer {
     }
     if (types.size > 1) throw new BuildError(`parameter ${JSON.stringify(name)} is used with two different types: ${[...types].join(" and ")}`, sql);
     let type = types.size === 1 ? [...types][0]! : "SqlValue";
-    if (nullable && type !== "SqlValue" && !/\| null$/.test(type)) type = `${type} | null`;
+    if (nullable && type !== "SqlValue" && !isNullable(type)) type = `${type} | null`;
     return { type, encode };
   }
 }

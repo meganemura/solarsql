@@ -4,6 +4,8 @@ The format follows Keep a Changelog, and the versions follow SemVer. Before 1.0,
 
 ## Unreleased
 
+- Fixed: a command whose statements write one parameter to a NOT NULL column and to a nullable column of the same type builds, and the command's parameter takes the not-null type. Before, the build refused the plan, and the workaround was a statement that copied the value across with a subselect. Each statement keeps the type of its own column in the generated file; a pair whose base types differ is refused as before (ADR 0148).
+
 ## 0.9.0 (2026-11-05)
 
 - Changed: `node()` accepts Bun 1.4.3 or later whose node:sqlite runs SQLite 3.53.4 or later. It reads Bun's own version, not the Node version that Bun reports, and refuses an earlier Bun release with a message that names the Bun range. The CLI still refuses Bun, and its message now says that the solarsql CLI does not support Bun. Deno is refused as before. On Bun, `close()` on a database that `node()` used keeps the file open until garbage collection (ADR 0147).

@@ -19,7 +19,7 @@ import { migrationSequence, nextMigrationFile, withMigrationLock, writeNewMigrat
 import { aliasCandidates, created, definitions, indexTarget, isKeyword, namedParams, quoteIdent, returningClause, schemaPlacement, significant, sqliteName, tokenize, triggerTarget, unquote, type RebuildRecord, type ViewRecord } from "./scan.ts";
 import { shellArgument } from "./shell.ts";
 import { writeGeneratedFile } from "./output.ts";
-import { BuildError, Typer, brandName, isSelect, type Analysis, type Brand } from "./typegen.ts";
+import { BuildError, Typer, brandName, isNullable, isSelect, withoutNull, type Analysis, type Brand } from "./typegen.ts";
 import { catalogStatement, refuseTransactionEndingSchemaConflict } from "./statements.ts";
 
 export type Module = {
@@ -1133,6 +1133,16 @@ function checkCommands(m: Module, entries: readonly { key: string; analysis: Ana
           if (seen && p.type === "SqlValue") continue;
           if (seen && seen.type === "SqlValue") {
             types.set(p.name, { type: p.type, encode: p.encode, sql: key });
+            continue;
+          }
+          // One type is the other plus null: the statements agree on the
+          // value and differ only on whether their own column accepts
+          // NULL, so the command takes the not-null type (ADR 0148). A
+          // value the NOT NULL column accepts always fits the nullable
+          // one, so nothing the engine would have applied is refused, and
+          // the plan needs no extra statement to copy the value across.
+          if (seen && withoutNull(seen.type) === withoutNull(p.type)) {
+            if (isNullable(seen.type)) types.set(p.name, { type: p.type, encode: p.encode, sql: key });
             continue;
           }
           if (seen && seen.type !== p.type) {

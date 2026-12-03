@@ -49,7 +49,7 @@ export const orderCommands = commands(generated, {
 - INSERT, UPDATE, and REPLACE plan items may not carry `RETURNING`: the build refuses it, since the adapter discards those rows. Read the value before the write, or through `returns` after it.
 - The build refuses writes in `returns`, multiple statements per item, transaction control, PRAGMA, and schema changes. The adapter owns the transaction. This includes `INSERT OR ROLLBACK` and `UPDATE OR ROLLBACK` (ADR 0133): they end the plan's transaction from inside a statement the adapter cannot classify or catch. Leave the default (ABORT) to get a failure value, or use `OR IGNORE` to skip a row that fails a uniqueness, NOT NULL, or CHECK constraint (not a foreign key).
 - `solarsql build` also refuses schema `ON CONFLICT ROLLBACK`, plus trigger-body `OR ROLLBACK` and `RAISE(ROLLBACK, ...)`.
-- Parameters are shared across the plan: `:id` is one value with one type. Two statements that give it two types are refused; the message names both.
+- Parameters are shared across the plan: `:id` is one value with one type. Two statements that give it two types are refused; the message names both. Two that differ only by null are not: a parameter one statement writes to a NOT NULL column and another writes to a nullable column of the same type takes the not-null type, which both statements accept (ADR 0148). So one `:now` can write `last_touched_at integer not null` and `revealed_at integer` in one plan, with no statement that copies the value across.
 
 ## The result
 

@@ -119,7 +119,7 @@ Shared SQL reports all its catalog locations.
 | `json_object key must be a string literal` | write the key as `'name'` |
 | `is used with two different types` | give the two places of the parameter one type, or use two parameters |
 | `of this statement is` | the same statement text sits in two commands with two types; give it a type of its own, or split it |
-| `in one statement and` | the same parameter name has two types across the plan's statements; use one type, or two parameter names |
+| `in one statement and` | the same parameter name has two types across the plan's statements; use one type, or two parameter names. Two types that differ only by null do not reach this message: the command takes the not-null one (ADR 0148) |
 | `uses changes(), which counts the statement right before it` | put the assert right after the statement it counts |
 | `must come before module` | an included command's owner (ADR 0127) must be listed before the including module in `modules` |
 | `whose statements no module owns` | an included command's statements do not all belong to one module; include it as exported from its own module's `public.ts` |
