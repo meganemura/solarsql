@@ -118,3 +118,18 @@ export const c=commands(generated,{ change:{ plan:[
   "update items set value=@id where :id=1",
   "update items set value=:id where @id=1"
 ]}});`, /parameter ":id" is number in one statement and string in another/));
+
+// One array parameter carries one element shape (queries.md, "The type of
+// a parameter"): a plan that reads the array as objects in one statement
+// and as bare ids in another has to pass the ids as their own array.
+test("one array parameter cannot hold two element shapes", () => project(`
+export const c=commands(generated,{ replace:{ plan:[
+  "delete from items where id in (select value ->> 'id' from json_each(:rows))",
+  "insert into items (id, value) select value ->> 'id', value ->> 'text' from json_each(:rows)"
+]}});`, /parameter "rows" is readonly \{ "id": SqlValue \| null \}\[\] in one statement and readonly \{ "id": ItemsId; "text": string \}\[\] in another/));
+
+test("a flat :keys array beside the object array builds", () => project(`
+export const c=commands(generated,{ replace:{ plan:[
+  "delete from items where id in (select value from json_each(:keys))",
+  "insert into items (id, value) select value ->> 'id', value ->> 'text' from json_each(:rows)"
+]}});`, false));

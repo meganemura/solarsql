@@ -17,6 +17,7 @@ const order = await db.first(orderQueries.byId, { id });
 
 const result = await db.run(orderCommands.confirm, { id });
 // see commands.md: { ok: true; rows; changes } | { ok: false; kind: "assert" | "unique" | ... }
+// each failure kind carries its own target too: the assert's name, a unique key's table and columns
 
 const [orders, customers] = await db.batch([read(orderQueries.byId, { id }), read(customerQueries.all)]);
 // orders: Row<typeof orderQueries.byId>[]; customers: Row<typeof customerQueries.all>[]

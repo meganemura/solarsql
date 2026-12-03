@@ -4,6 +4,7 @@ The format follows Keep a Changelog, and the versions follow SemVer. Before 1.0,
 
 ## Unreleased
 
+- Docs: `queries.md` says that one array parameter carries one element shape, and names the flat `:keys` array a second statement takes instead. `commands.md` and `running.md` say that a failure result carries its own target beside `kind`, such as the table and the columns of the unique key a row was refused for.
 - Fixed: a command whose statements write one parameter to a NOT NULL column and to a nullable column of the same type builds, and the command's parameter takes the not-null type. Before, the build refused the plan, and the workaround was a statement that copied the value across with a subselect. Each statement keeps the type of its own column in the generated file; a pair whose base types differ is refused as before (ADR 0148).
 
 ## 0.9.0 (2026-11-05)

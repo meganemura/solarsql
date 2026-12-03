@@ -68,6 +68,7 @@ export const orderCommands = commands(generated, {
 
 An expression-index UNIQUE failure reports `unique_index` and the decoded index name.
 A table-column UNIQUE failure reports `unique` with its table and columns.
+Read the fields beside `kind` when you turn a failure into a message: `kind` alone says `unique`, which does not say which key, and the result already names the table and the columns the engine refused the row for.
 SQLite error text cannot separate table and column names that contain dots; the adapter preserves that engine error instead of reporting an incorrect target.
 
 A failed assert and a rejected row are values with one `kind`, and nothing of the plan stays written. Every other engine error is thrown.

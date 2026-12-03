@@ -48,6 +48,7 @@ The build finds the type from where the parameter sits. One parameter may sit in
 | anywhere else | `SqlValue` |
 
 An array parameter is encoded as JSON by the adapter; the SQL sees text and reads it with `json_each`.
+One array parameter carries one element shape: a plan that reads `:rows` as objects in one statement and as bare ids in another is refused, so give the second statement a flat array of its own, `:keys`, read with `c in (select value from json_each(:keys))`.
 Parameters compared with CTE, view, or derived-table columns use those columns' inferred types.
 Unqualified columns resolve in the local SELECT before an enclosing SELECT.
 Each SELECT retains its own WITH bindings, including for correlated references.
