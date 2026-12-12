@@ -90,3 +90,7 @@ The example project in [example/](example/) is the one the tests run on D1, on a
 ## License
 
 MIT
+
+---
+
+[Japanese](README.ja.md)
